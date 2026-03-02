@@ -1,14 +1,14 @@
-import * as dotenv from 'dotenv';
-import * as path from 'path';
-import { getOfficialWebsite } from './services/collegeScorecard';
-import { scrapeAdmissionsUrl } from './services/admissionsScraper';
-import { exportCsv } from './services/csvExporter';
-import { UniversityResult } from './types';
-import universities from './data/universities.json';
+import * as dotenv from "dotenv";
+import * as path from "path";
+import { getOfficialWebsite } from "./services/collegeScorecard";
+import { scrapeAdmissionsUrl } from "./services/admissionsScraper";
+import { exportCsv } from "./services/csvExporter";
+import { UniversityResult } from "./types";
+import universities from "./data/universities_2025.json";
 
 dotenv.config();
 
-const OUTPUT_PATH = path.join(process.cwd(), 'output', 'universities.csv');
+const OUTPUT_PATH = path.join(process.cwd(), "output", "colleges.csv");
 const DELAY_MS = 1500;
 
 function delay(ms: number): Promise<void> {
@@ -17,7 +17,9 @@ function delay(ms: number): Promise<void> {
 
 async function main(): Promise<void> {
   if (!process.env.COLLEGE_SCORECARD_API_KEY) {
-    console.error('[ERROR] COLLEGE_SCORECARD_API_KEY is not set. Copy .env.example to .env and add your key.');
+    console.error(
+      "[ERROR] COLLEGE_SCORECARD_API_KEY is not set. Copy .env.example to .env and add your key.",
+    );
     process.exit(1);
   }
 
@@ -36,7 +38,11 @@ async function main(): Promise<void> {
       ? await scrapeAdmissionsUrl(officialWebsite)
       : null;
 
-    results.push({ name, official_website: officialWebsite, admissions_url: admissionsUrl });
+    results.push({
+      name,
+      official_website: officialWebsite,
+      admissions_url: admissionsUrl,
+    });
   }
 
   await exportCsv(results, OUTPUT_PATH);
@@ -50,6 +56,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('[FATAL]', err);
+  console.error("[FATAL]", err);
   process.exit(1);
 });
